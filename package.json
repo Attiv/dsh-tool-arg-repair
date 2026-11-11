@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-arg-repair",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Repair model-authored tool argument envelopes, omitted tool descriptions and web_search query aliases in DeepSeek Harness while preserving original validation.",
   "type": "module",
   "main": "index.js",
@@ -11,7 +11,7 @@
   "keywords": ["deepseek-harness", "dsh-plugin", "tool-call", "compatibility"],
   "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
   "peerDependencies": {
-    "@deepseek-ai/dsh-tools": "^0.1.2-rc.1"
+    "@deepseek-ai/dsh-tools": "^0.1.2-rc.1 || 0.2.0-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.1"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "^4.0.2",

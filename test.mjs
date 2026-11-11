@@ -266,6 +266,28 @@ test('real Cordis scopes survive cross-agent registry changes and independent cl
   }
 })
 
+test('leaves agent-scope tools upstream instead of aborting agent creation', async () => {
+  const ctx = new Context()
+  new SystemPrompt(ctx, {})
+  new ToolRuntime(ctx, {})
+  const agent = {}
+  const scope = createScope(ctx, agent)
+  agent.ctx = scope.ctx
+  // 0.2.x registers some tools (the subagent family) in the Agent's own scope.
+  // Those definitions cannot be shadowed in that same scope: attempting it
+  // throws and, if uncaught, aborts agent/created so the Session never starts.
+  const scoped = bashLike('bash')
+  agent.ctx.tools.register(scoped)
+  apply(ctx)
+  try {
+    assert.doesNotThrow(() => ctx.emit('agent/created', { agent }))
+    assert.equal(agent.ctx.tools.get('bash', agent), scoped)
+  } finally {
+    await scope.dispose()
+    await ctx.fiber.dispose()
+  }
+})
+
 for (const key of ['query', 'q']) {
   for (const value of ['DeepSeek', ['DeepSeek', 'harness']]) {
     test(`web_search repairs ${key} ${Array.isArray(value) ? 'array' : 'string'} before original validation`, async () => {

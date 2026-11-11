@@ -13,6 +13,13 @@ const DESCRIPTION_REPAIR = new Set(['bash', 'pwsh'])
 /** Always covered, even when the registry cannot enumerate its tools. */
 const KNOWN_TOOLS = ['bash', 'pwsh', 'web_search']
 
+/**
+ * Tool names the registry refused to shadow because the definition already
+ * lives in this Agent's own scope (the subagent family moved there in 0.1.6).
+ * Warned once per name; the upstream definition stays in place.
+ */
+const SHADOW_REFUSED = new Set()
+
 function repairSearchDefinition(original) {
   const schema = original.parameters
   // Do not guess at another provider's object items or overwrite real fields.
@@ -78,7 +85,6 @@ function repairDefinition(toolName, original) {
   const repaired = {
     ...original,
     parameters,
-    output: { ...original.output },
     // Copy output so wrapping render/presentationMeta below never mutates the
     // original tool's output object: a shared reference would wrap the
     // original's own render and recurse until the stack overflows on every
@@ -127,7 +133,21 @@ export function apply(ctx) {
         if (original === undefined) continue
         const repaired = repairDefinition(toolName, original)
         if (repaired !== original) {
-          disposers.push(agent.ctx.tools.register(repaired))
+          let dispose
+          try {
+            dispose = agent.ctx.tools.register(repaired)
+          } catch (error) {
+            // A tool registered in this Agent's own scope cannot be shadowed.
+            // Swallowing this is load-bearing: letting it escape aborts
+            // `agent/created`, and the Session then never activates.
+            if (!/already registered/.test(String(error?.message ?? error))) throw error
+            if (!SHADOW_REFUSED.has(toolName)) {
+              SHADOW_REFUSED.add(toolName)
+              console.warn(`[tool-arg-repair] ${toolName} is registered in the Agent scope and cannot be shadowed; keeping the upstream definition`)
+            }
+            continue
+          }
+          disposers.push(dispose)
           if (toolName === 'web_search' && agent.ctx.systemPrompt !== undefined) {
             disposers.push(agent.ctx.systemPrompt.section({
               name: 'tool-arg-repair:web-search-query',
