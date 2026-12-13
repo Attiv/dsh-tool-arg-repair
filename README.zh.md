@@ -1,5 +1,11 @@
 # dsh-tool-arg-repair
 
+## DeepSeek Harness Desktop 0.3.0-rc.1
+
+只给当前模型能调用的网页搜索以及要求描述的终端工具补充用法指引。新版保留原工具、参数校验及批准链，不再代理调用，不再自动拆参数外层、补 Bash/PowerShell 描述或把单字段别名改写后执行。旧版 DSH 可以继续使用原构建。
+
+### 旧版用法
+
 DeepSeek Harness 兼容性插件：修复部分模型把真实参数包进外层信封（`arguments` / `expected`）导致的 `INVALID_ARGS`，修复调用 `bash` / `pwsh` 时遗漏 `description`，以及部分接口不兼容 `web_search` 的 `queries` 数组签名导致的空参数问题。
 
 ## 参数信封兼容

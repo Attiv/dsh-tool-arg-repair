@@ -1,5 +1,11 @@
 # dsh-tool-arg-repair
 
+## DeepSeek Harness Desktop 0.3.0-rc.1
+
+This version corrects model instructions for native Web search and required shell descriptions, and only when those tools are available to the Agent. It does not rewrite arguments or shadow existing tool registrations. The previous automatic envelope rewrite, Bash/PowerShell description defaults, and aliased execution remain features of earlier builds, not this new registry API.
+
+### Earlier releases
+
 DeepSeek Harness（DSH）工具参数兼容插件，修复部分模型遗漏或误写参数导致的 `INVALID_ARGS`，不修改 DSH 核心包。
 
 ## 支持的修复
