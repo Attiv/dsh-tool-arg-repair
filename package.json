@@ -1,6 +1,6 @@
 {
   "name": "dsh-tool-arg-repair",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Guide model calls to the native DeepSeek Harness Web search schema without changing tool execution.",
   "type": "module",
   "main": "index.js",
@@ -29,6 +29,6 @@
     }
   },
   "engines": {
-    "dsh": "0.3.0-rc.1"
+    "dsh": ">=0.3.0-rc.1 <0.4.0-0"
   }
 }

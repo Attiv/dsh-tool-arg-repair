@@ -26,3 +26,21 @@ test('registers one native section and never changes tool definitions or approva
   ctx.tools.getAll = () => { throw Error('unavailable native registry') }
   assert.equal(entry.text({ scope }), '')
 })
+
+test('missing placement, unexpected declarations, or a different agent do not inject stale guidance', () => {
+  const noSection = () => assert.fail('do not register a section without its native anchor')
+  for (const getSectionOrder of [undefined, () => NaN, () => { throw Error('unknown placement') }]) {
+    apply({systemPrompt: { getSectionOrder, section: noSection }})
+  }
+  let entry
+  const scope = {}
+  const shell = { name: 'pwsh', parameters: { required: ['description'] } }
+  apply({
+    tools: { getAll: () => [shell] },
+    systemPrompt: { getSectionOrder: () => 20, section: section => { entry = section } },
+  })
+  assert.equal(entry.text({ scope }), DESCRIPTION_GUIDANCE)
+  assert.equal(entry.text({ scope, toolStep: { agent: {}, declarations: [shell] } }), '')
+  assert.equal(entry.text({ scope, toolStep: { agent: scope, declarations: { changed: true } } }), '')
+  assert.equal(entry.text({ scope, toolStep: { agent: scope, declarations: [{ name: 'bash', parameters: { required: 'description' } }] } }), '')
+})

@@ -1,6 +1,8 @@
 # dsh-tool-arg-repair
 
-## DeepSeek Harness Desktop 0.3.0-rc.1
+## DeepSeek Harness Desktop 0.3.x
+
+Targets the Desktop 0.3 API (from 0.3.0-rc.1, before any 0.4 prerelease). Verified against 0.3.0-rc.2; the original adapter was verified on rc.1. Future 0.3 releases must retain these APIs. No compatibility exemption is required.
 
 This version corrects model instructions for native Web search and required shell descriptions, and only when those tools are available to the Agent. It does not rewrite arguments or shadow existing tool registrations. The previous automatic envelope rewrite, Bash/PowerShell description defaults, and aliased execution remain features of earlier builds, not this new registry API.
 
